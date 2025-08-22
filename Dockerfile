@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
     ### clean up \
     && apt-get -y autoremove \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* 
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 WORKDIR /build
 
@@ -35,6 +35,7 @@ RUN cd /build/klipper \
     && mkdir -p /build/klipper_out \
     && cp out/klipper.elf /build/klipper_out \
     && cp out/klipper.dict /build/klipper_out \
+    && cp .config /build/klipper_out/klipper.config \
     && rm -f .config \
     && make clean
 
@@ -84,7 +85,7 @@ RUN apt-get update && apt-get install -y \
     ### clean up \
     && apt-get -y autoremove \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* 
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 RUN groupadd --force -g 1000 printer \
     && useradd -rm -d /home/printer -g 1000 -u 1000 printer \
@@ -117,6 +118,7 @@ COPY --from=builder --chown=printer:printer /build/mjpg-streamer/mjpg-streamer-e
 # Copy example configs and dummy streamer images
 COPY ./example-configs/ ./example-configs/
 COPY ./mjpg_streamer_images/ ./mjpg_streamer_images/
+COPY ./gcodes/ ./printer_data/gcodes/
 
 # Fix shebangs in venv directories
 RUN /tmp/fix_venvs.sh

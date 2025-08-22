@@ -32,7 +32,7 @@ simpler and faster, as it does not require building the image yourself.
 ### Option 2: Building the Docker Image Yourself
 This option allows you to build the Docker image from the provided Dockerfile.
 This is useful if you want to customize the image or if you prefer to build it
-yourself. It's possible to change the Klipper Repo URL with this method. 
+yourself. It's possible to change the Klipper Repo URL with this method.
 
 1. Clone this repository
 2. Rename the `docker-compose.build.yml` file to `docker-compose.override.yml`
@@ -58,3 +58,15 @@ To configure a dummy-webcam, use the following URLs:
 * Access a containers shell: `docker exec -it <CONTAINER ID> bash`
 * Start/Restart/Stop a container: `docker container start/restart/stop <CONTAINER ID>`
 * Remove a container: `docker container rm <CONTAINER ID>`
+
+
+
+# My Notes
+
+To list all the important parts of the klippy.log file use:
+```
+
+$ docker exec -it printer bash
+
+$ cat /home/printer/printer_data/logs/klippy.log | grep -v '^Stats ' | grep -v '^Resetting prediction variance ' | tail -n 100
+```
