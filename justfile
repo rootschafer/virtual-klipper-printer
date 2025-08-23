@@ -1,3 +1,17 @@
+build:
+    # docker compose up -d --build
+    docker compose build --no-cache
+
+run:
+    docker compose up -d --build
+
+stop:
+    docker compose down -v
+
+clean:
+    docker compose down -v
+    docker builder prune -af
+
 clean-build:
     # docker compose down -v
     # docker compose build --no-cache
@@ -6,10 +20,6 @@ clean-build:
     docker builder prune -af     # nuke caches to be safe
     docker compose build --no-cache
     docker compose up -d
-
-build:
-    echo "Building a custom container"
-    docker componse up -d --build
 
 server-info:
     curl -s http://127.0.0.1:7125/server/info | jq

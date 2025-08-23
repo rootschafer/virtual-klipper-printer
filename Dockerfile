@@ -21,10 +21,14 @@ WORKDIR /build
 
 ### Prepare our applications
 #### Klipper
-ARG KLIPPER_REPO=https://github.com/Klipper3d/klipper.git
-ENV KLIPPER_REPO=${KLIPPER_REPO}
-RUN git clone --depth 1 ${KLIPPER_REPO} klipper \
-    && virtualenv -p python3 /build/python-env \
+# ARG KLIPPER_REPO=https://github.com/Klipper3d/klipper.git
+# ENV KLIPPER_REPO=${KLIPPER_REPO}
+# RUN git clone --depth 1 ${KLIPPER_REPO} klipper \
+#     && virtualenv -p python3 /build/python-env \
+#     && /build/python-env/bin/pip install --no-cache-dir -r /build/klipper/scripts/klippy-requirements.txt
+
+COPY klipper /build/klipper
+RUN virtualenv -p python3 /build/python-env \
     && /build/python-env/bin/pip install --no-cache-dir -r /build/klipper/scripts/klippy-requirements.txt
 
 #### Build Firmware

@@ -52,6 +52,92 @@ To configure a dummy-webcam, use the following URLs:
 
 ---
 
+## Virtual Thermistor Sensors
+
+The virtual-klipper-printer includes virtual thermistor sensors that provide realistic temperature simulation for heaters. These sensors can be linked to extruders and heated beds to simulate accurate thermal behavior without physical hardware.
+
+### Features
+
+- **Realistic thermal modeling**: First-order thermal response based on heater power
+- **Configurable parameters**: Tune ambient temperature, heater power, thermal time constant, and noise
+- **Heater linkage**: Automatically reads power from linked heaters (extruder/heater_bed)
+- **Temperature bounds**: Clamps temperatures to realistic ranges (-20°C to 400°C)
+
+### Configuration
+
+Add virtual thermistor sensors to your `printer.cfg`:
+
+```ini
+# Virtual hotend sensor
+[temperature_sensor virtual_hotend]
+sensor_type: virtual_thermistor
+ambient: 25.0           # °C ambient temperature
+watts: 40.0             # effective heater power in watts
+tau: 15.0               # thermal time constant in seconds
+noise: 0.2              # ±°C random noise (0 = off)
+sample_rate: 10.0       # update rate in Hz
+heater: extruder        # link to specific heater (optional)
+
+# Virtual bed sensor
+[temperature_sensor virtual_bed]
+sensor_type: virtual_thermistor
+ambient: 25.0
+watts: 120.0            # bed heaters are typically more powerful
+tau: 40.0               # beds have slower thermal response
+noise: 0.1
+sample_rate: 5.0        # slower update rate for bed
+heater: heater_bed
+
+# Use virtual sensors in heater configurations
+[extruder]
+...
+sensor_type: temperature_sensor
+sensor_pin: virtual_hotend
+...
+
+[heater_bed]
+...
+sensor_type: temperature_sensor
+sensor_pin: virtual_bed
+...
+```
+
+### Parameter Tuning
+
+- **`ambient`**: Starting temperature when heater is off (typically 25°C)
+- **`watts`**: Effective heating power - higher values make heating faster
+- **`tau`**: Thermal time constant - higher values make temperature changes slower
+- **`noise`**: Random temperature variation - adds realism to readings
+- **`sample_rate`**: How often to update temperature (Hz) - higher for more responsive simulation
+- **`heater`**: Link to a specific heater to automatically read its power level
+
+### Example Usage
+
+1. Include the virtual thermistor configuration in your printer.cfg
+2. Configure your heaters to use the virtual sensors
+3. Start the printer and test with G-code commands:
+
+```gcode
+SET_HEATER_TEMPERATURE HEATER=extruder TARGET=210
+SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=60
+```
+
+The virtual sensors will simulate realistic temperature ramps based on your heater power settings.
+
+### Testing
+
+Run the smoke test to verify the module works correctly:
+
+```bash
+# From the container
+python3 /home/printer/klipper/klippy/scripts/smoke_test_virtual_thermistor.py
+
+# Or from the host
+docker exec -it printer python3 /home/printer/klipper/klippy/scripts/smoke_test_virtual_thermistor.py
+```
+
+---
+
 ## Common Docker commands
 * Get all container IDs: `docker ps -a`
 * Get only the ID of running containers: `docker ps`
