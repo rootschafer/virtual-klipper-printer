@@ -1,25 +1,26 @@
-build:
-    # docker compose up -d --build
-    docker compose build --no-cache
+default:
+  @just --list --justfile {{justfile()}}
 
-run:
-    docker compose up -d --build
+alias r := run
+alias c := clean
+alias s := stop
+
+build:
+    docker compose build --no-cache
 
 stop:
     docker compose down -v
 
-clean:
-    docker compose down -v
+run: stop
+    docker compose up -d --build
+
+clean: stop
     docker builder prune -af
 
-clean-build:
-    # docker compose down -v
-    # docker compose build --no-cache
-    # docker compose up -d
-    docker compose down -v
-    docker builder prune -af     # nuke caches to be safe
-    docker compose build --no-cache
-    docker compose up -d
+clean-run: clean run
+
+
+### Moonraker requests
 
 server-info:
     curl -s http://127.0.0.1:7125/server/info | jq
@@ -31,19 +32,16 @@ endstop-status:
 printer-objects-list:
     curl -s http://127.0.0.1:7125/printer/objects/list | jq
 
-
 printer-objects-query:
-    # Make a request of this form:
-    #
-    # POST /printer/objects/query
-    # Content-Type: application/json
-    #
-    # {
-    #     "objects": {
-    #         "gcode_move": null,
-    #         "toolhead": ["position", "status"]
-    #     }
-    # }
     curl -s -X POST http://127.0.0.1:7125/printer/objects/query \
         -H "Content-Type: application/json" \
         -d '{"objects": {"gcode_move": null, "toolhead": ["position", "status"], "heaters": null, "header_bed": ["temperature", "target"], "extruder": ["temperature", "target", "power", "can_extrude", "pressure_advance", "smooth_time", "motion_queue"]}}' | jq
+
+
+### Debugging
+
+set-extruder-temperature:
+    curl -s -X POST -H 'Content-Type: application/json' --data '{"script":"SET_HEATER_TEMPERATURE HEATER=extruder TARGET=210"}' http://127.0.0.1:7125/printer/gcode/script
+
+klippy-log lines:
+    docker exec -it printer bash -lc 'tail -n {{ lines }} /home/printer/printer_data/logs/klippy.log | cat'

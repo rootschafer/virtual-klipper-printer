@@ -33,8 +33,9 @@ RUN virtualenv -p python3 /build/python-env \
 
 #### Build Firmware
 COPY config/simulavr.config /build/klipper/.config
-    # Build the firmware
+    # Build the firmware (respect the provided .config)
 RUN cd /build/klipper \
+    && (make olddefconfig || true) \
     && make \
     && mkdir -p /build/klipper_out \
     && cp out/klipper.elf /build/klipper_out \
